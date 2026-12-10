@@ -1,0 +1,97 @@
+name: "Sestavit Cosori Kuchařku (APK + Web)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      workers:
+        description: "Rychlost překladu (6 = placený Pay-as-you-go klíč ~4 min | 1 = bezplatný Free klíč ~15 min)"
+        required: true
+        default: "6"
+        type: choice
+        options:
+          - "6"
+          - "2"
+          - "1"
+
+permissions:
+  contents: write
+
+jobs:
+  build-cookbook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: 1. Stažení zdrojového kódu šablony
+        uses: actions/checkout@v4
+
+      - name: 2. Nastavení Pythonu 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: 3. Nastavení Java JDK 17 pro kompilaci Android APK
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+          cache: "gradle"
+
+      - name: 4. Obnovení mezipaměti již přeložených receptů (pro případ přerušení limitu)
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/raw_recipes.json
+            data/cache
+            app/images
+          key: cosori-recipes-cache-v1-${{ github.run_number }}
+          restore-keys: |
+            cosori-recipes-cache-v1-
+
+      - name: 5. Instalace Python závislostí
+        run: pip install -r requirements.txt
+
+      - name: 6. Kontrola přítomnosti GEMINI_API_KEY v Secrets
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::Chybí GEMINI_API_KEY! Přidejte jej v Settings -> Secrets and variables -> Actions -> New repository secret."
+            exit 1
+          fi
+          echo "GEMINI_API_KEY=$GEMINI_API_KEY" > .env
+
+      - name: 7. Stažení receptů a fotografií z Cosori US & DE (01_scrape.py)
+        run: python 01_scrape.py
+
+      - name: 8. Kulinářský překlad a přepočet pro Cosori Turbo Tower Pro přes Gemini API (02_transform.py)
+        run: python 02_transform.py --workers ${{ inputs.workers }}
+
+      - name: 9. Automatická validace českých jednotek, teplot a obrázků (03_validate.py)
+        run: python 03_validate.py
+
+      - name: 10. Kompilace plně offline Android aplikace cosori-kucharka.apk (06_build_apk.py)
+        run: python 06_build_apk.py
+
+      - name: 11. Zabalení webové PWA verze do ZIPu
+        run: |
+          cd app
+          zip -r ../cosori-kucharka-pwa-web.zip .
+
+      - name: 12. Uložení APK a Web PWA do Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cosori-kucharka-balicky
+          path: |
+            cosori-kucharka.apk
+            cosori-kucharka-pwa-web.zip
+
+      - name: 13. Publikace přímého odkazu ke stažení .APK do sekce Releases (v tomto soukromém repozitáři)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0-build.${{ github.run_number }}"
+          gh release create "$TAG" cosori-kucharka.apk cosori-kucharka-pwa-web.zip \
+            --title "Cosori Kuchařka – Offline Android APK (#${{ github.run_number }})" \
+            --notes "Automaticky sestavená česká offline kuchařka (~100 receptů) pro Cosori Turbo Tower Pro 10,8 l. Stáhněte soubor **cosori-kucharka.apk** přímo do telefonu nebo tabletu s Androidem."

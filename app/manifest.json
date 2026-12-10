@@ -1,0 +1,26 @@
+{
+  "name": "Cosori Turbo Tower Pro 10,8 l – Česká kuchařka",
+  "short_name": "Cosori Recepty",
+  "description": "Kompletní česká offline kuchařka a kalkulačka porcí pro dvouzónovou horkovzdušnou fritézu Cosori Turbo Tower Pro 10,8 l.",
+  "lang": "cs",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f1115",
+  "theme_color": "#0f1115",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

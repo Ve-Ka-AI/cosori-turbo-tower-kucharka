@@ -1,0 +1,1755 @@
+/* ==========================================================================
+   COSORI TURBO TOWER PRO 10,8 L – ČESKÁ KUCHAŘKA (ANDROID & WEB PWA)
+   Adaptivní rozložení: Mobilní telefon / Kuchyňský tablet / PC + A4 PDF tisk
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  --bg: #0f1115;
+  --bg-elevated: #171a21;
+  --bg-card: #1c2029;
+  --bg-panel: #141820;
+  --bg-input: #13161c;
+  --bg-hover: #252a36;
+  --glass-dock: rgba(23, 26, 33, 0.94);
+  --border: #2a303d;
+  --border-strong: #3b4354;
+  --text: #f3f5f8;
+  --text-muted: #9ca6b8;
+  --text-soft: #cbd2df;
+  --accent: #f59e0b;
+  --accent-strong: #fbbf24;
+  --accent-bg: rgba(245, 158, 11, 0.14);
+  --accent-border: rgba(245, 158, 11, 0.42);
+  --dual-blaze: #f97316;
+  --dual-blaze-bg: rgba(249, 115, 22, 0.15);
+  --top-zone: #38bdf8;
+  --top-zone-bg: rgba(56, 189, 248, 0.14);
+  --sync-color: #a855f7;
+  --sync-bg: rgba(168, 85, 247, 0.16);
+  --success: #22c55e;
+  --success-bg: rgba(34, 197, 94, 0.15);
+  --thermo: #ef4444;
+  --thermo-bg: rgba(239, 68, 68, 0.15);
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+[data-theme="light"] {
+  --bg: #f6f5f2;
+  --bg-elevated: #ffffff;
+  --bg-card: #ffffff;
+  --bg-panel: #fbfaf8;
+  --bg-input: #ffffff;
+  --bg-hover: #efede8;
+  --glass-dock: rgba(255, 255, 255, 0.95);
+  --border: #e2dfd7;
+  --border-strong: #c8c3b8;
+  --text: #16181d;
+  --text-muted: #5c6472;
+  --text-soft: #323843;
+  --accent: #d97706;
+  --accent-strong: #b45309;
+  --accent-bg: rgba(217, 119, 6, 0.11);
+  --accent-border: rgba(217, 119, 6, 0.35);
+  --dual-blaze: #ea580c;
+  --dual-blaze-bg: rgba(234, 88, 12, 0.11);
+  --top-zone: #0284c7;
+  --top-zone-bg: rgba(2, 132, 199, 0.11);
+  --sync-color: #7e22ce;
+  --sync-bg: rgba(126, 34, 206, 0.11);
+  --success: #16a34a;
+  --success-bg: rgba(22, 163, 74, 0.12);
+  --thermo: #dc2626;
+  --thermo-bg: rgba(220, 38, 38, 0.11);
+  --shadow: 0 8px 24px rgba(20, 22, 28, 0.07);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  min-height: 100vh;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.print-only {
+  display: none;
+}
+
+.container {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+}
+
+/* ==================== HLAVIČKA (EDGE-TO-EDGE SAFE AREA) ==================== */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  padding-top: env(safe-area-inset-top);
+  backdrop-filter: blur(12px);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 62px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--text);
+  text-decoration: none !important;
+}
+
+.brand-tower-icon {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 30px;
+  padding: 4px;
+  border-radius: 7px;
+  background: var(--bg-card);
+  border: 1px solid var(--accent-border);
+}
+
+.tower-top {
+  height: 8px;
+  border-radius: 2px;
+  background: var(--top-zone);
+}
+
+.tower-bottom {
+  height: 12px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.brand-title {
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+}
+
+.brand-title .accent {
+  color: var(--accent);
+}
+
+.brand-subtitle {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.icon-pill:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+.icon-svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+.wake-btn.is-active {
+  background: var(--success-bg);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+[data-theme="dark"] .icon-moon {
+  display: none;
+}
+
+[data-theme="light"] .icon-sun {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .wake-label {
+    display: none;
+  }
+  .icon-pill {
+    padding: 0 10px;
+  }
+}
+
+/* ==================== FILTRY A VYHLEDÁVÁNÍ ==================== */
+
+.main-content {
+  padding-top: 16px;
+  padding-bottom: calc(56px + env(safe-area-inset-bottom));
+}
+
+.filters-panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 15px 16px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.search-row {
+  display: flex;
+  gap: 10px;
+}
+
+.search-box {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 14px;
+  width: 19px;
+  height: 19px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+#search-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 42px 10px 44px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  font-size: 0.98rem;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+#search-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+
+.search-clear {
+  position: absolute;
+  right: 8px;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: var(--bg-hover);
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.filter-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  min-width: 78px;
+  flex-shrink: 0;
+}
+
+.chip-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.filter-chip {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-soft);
+  font-size: 0.87rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+
+.filter-chip:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+.filter-chip.is-active {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.fav-filter-chip.is-active {
+  background: rgba(251, 191, 36, 0.2);
+  border-color: #fbbf24;
+  color: #fbbf24;
+}
+
+[data-theme="light"] .fav-filter-chip.is-active {
+  color: #b45309;
+  border-color: #d97706;
+}
+
+/* Mobilní telefon: horizontální posuvné pruhy filtrů (šetří místo nad recepty) */
+@media (max-width: 768px) {
+  .filters-panel {
+    padding: 12px;
+    gap: 9px;
+    margin-bottom: 14px;
+  }
+  .filter-label {
+    display: none;
+  }
+  .chip-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .chip-row::-webkit-scrollbar {
+    display: none;
+  }
+  .filter-chip {
+    min-height: 38px;
+    padding: 5px 13px;
+    font-size: 0.84rem;
+  }
+}
+
+.catalog-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.text-link-btn {
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+  padding: 4px 8px;
+}
+
+/* ==================== KATALOGOVÁ MŘÍŽKA ==================== */
+
+.recipes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+  gap: 16px;
+}
+
+.recipe-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  box-shadow: var(--shadow);
+}
+
+.recipe-card:hover,
+.recipe-card:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--accent-border);
+  outline: none;
+}
+
+.card-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: var(--bg-panel);
+  overflow: hidden;
+}
+
+.card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.28s ease;
+}
+
+.recipe-card:hover .card-media img {
+  transform: scale(1.03);
+}
+
+.card-badges-top {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.card-fav-btn {
+  pointer-events: auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(15, 17, 21, 0.78);
+  color: #e2e8f0;
+  font-size: 1.15rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+  transition: transform 0.14s, color 0.14s, border-color 0.14s;
+}
+
+.card-fav-btn:hover {
+  transform: scale(1.08);
+}
+
+.card-fav-btn.is-fav {
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.65);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(8px);
+}
+
+.badge-mode-dual {
+  background: rgba(15, 17, 21, 0.84);
+  color: #fdba74;
+  border: 1px solid rgba(249, 115, 22, 0.55);
+}
+
+.badge-mode-top {
+  background: rgba(15, 17, 21, 0.84);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+}
+
+.badge-mode-sync {
+  background: rgba(15, 17, 21, 0.86);
+  color: #e9d5ff;
+  border: 1px solid rgba(168, 85, 247, 0.65);
+}
+
+.card-body {
+  padding: 14px 16px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+}
+
+.card-category {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.card-title {
+  margin: 0;
+  font-size: 1.06rem;
+  line-height: 1.32;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.card-meta {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+
+.card-meta strong {
+  color: var(--text-soft);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 52px 20px;
+  background: var(--bg-elevated);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+}
+
+.empty-title {
+  font-size: 1.08rem;
+  color: var(--text-muted);
+  margin: 0 0 16px;
+}
+
+.primary-btn {
+  min-height: 48px;
+  padding: 0 22px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: #111318;
+  font-weight: 700;
+}
+
+/* ==================== DETAIL RECEPTU – ADAPTIVNÍ ROZLOŽENÍ ==================== */
+
+.detail-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.detail-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 15px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.91rem;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.action-btn:hover {
+  background: var(--bg-hover);
+}
+
+.fav-action-btn.is-fav {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+  background: var(--accent-bg);
+}
+
+.fav-star-icon {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.primary-action-btn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #111318;
+  font-weight: 700;
+}
+
+.primary-action-btn:hover {
+  background: var(--accent-strong);
+}
+
+.detail-hero {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 20px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow);
+}
+
+@media (max-width: 840px) {
+  .detail-hero {
+    grid-template-columns: 1fr;
+    padding: 15px;
+    gap: 14px;
+  }
+}
+
+.detail-hero-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hero-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kicker-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--accent-bg);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+}
+
+.detail-title {
+  margin: 0;
+  font-size: clamp(1.38rem, 2.6vw, 1.98rem);
+  line-height: 1.22;
+}
+
+.hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.stat-chip {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 11px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.stat-chip strong {
+  color: var(--text);
+  margin-left: 4px;
+}
+
+.stat-chip.thermo-chip {
+  background: var(--thermo-bg);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: var(--text);
+}
+
+.stat-chip.thermo-chip strong {
+  color: var(--thermo);
+}
+
+.detail-hero-media {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  max-height: 290px;
+}
+
+.detail-hero-media img {
+  width: 100%;
+  height: 100%;
+  max-height: 290px;
+  object-fit: cover;
+  display: block;
+}
+
+/* ==================== KUCHYŇSKÝ PULT PRO TABLET NA ŠÍŘKU (>= 980px) ==================== */
+
+.kitchen-workbench {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+.workbench-left {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.workbench-right {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+@media (min-width: 980px) {
+  .kitchen-workbench {
+    grid-template-columns: minmax(370px, 0.92fr) minmax(420px, 1.08fr);
+    gap: 22px;
+    align-items: start;
+  }
+
+  .workbench-left {
+    position: sticky;
+    top: 78px;
+    max-height: calc(100vh - 94px);
+    overflow-y: auto;
+    padding-right: 4px;
+    scrollbar-width: thin;
+  }
+
+  /* Velké čitelné písmo kroků postupu pro čtení z 1 metru u kuchyňské linky */
+  .workbench-right .step-text {
+    font-size: 1.05rem;
+    line-height: 1.62;
+  }
+
+  .workbench-right .step-item {
+    padding: 16px 18px;
+  }
+}
+
+/* ==================== PANEL COSORI + MINUTKA KOŠE ==================== */
+
+.tower-panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+.tower-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.tower-panel-title {
+  margin: 0;
+  font-size: 1.04rem;
+}
+
+.tower-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.flag-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-soft);
+}
+
+.flag-pill.is-sync {
+  background: var(--sync-bg);
+  border-color: var(--sync-color);
+  color: var(--sync-color);
+}
+
+[data-theme="dark"] .flag-pill.is-sync {
+  color: #d8b4fe;
+}
+
+.flag-pill.is-preheat {
+  background: var(--dual-blaze-bg);
+  border-color: var(--dual-blaze);
+  color: var(--dual-blaze);
+}
+
+.baskets-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.basket-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 14px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.basket-card.is-top {
+  border-left: 4px solid var(--top-zone);
+}
+
+.basket-card.is-bottom {
+  border-left: 4px solid var(--dual-blaze);
+}
+
+.basket-card.is-match {
+  border-left: 4px solid var(--sync-color);
+}
+
+.basket-card.timer-running {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-bg);
+}
+
+.basket-card.timer-finished {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+
+.basket-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.basket-name {
+  font-weight: 800;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+}
+
+.basket-program {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.basket-led-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.basket-led-metrics {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+}
+
+.led-value {
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+.led-unit {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-left: 2px;
+}
+
+/* Interaktivní kuchyňská minutka na koši */
+.timer-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.timer-btn {
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--accent-strong);
+  font-weight: 800;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s;
+}
+
+[data-theme="light"] .timer-btn {
+  color: var(--accent-strong);
+}
+
+.timer-btn.is-running {
+  background: var(--accent);
+  color: #111318;
+  border-color: var(--accent);
+}
+
+.timer-btn.is-finished {
+  background: var(--success);
+  color: #08120b;
+  border-color: var(--success);
+}
+
+.timer-reset-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.timer-progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  overflow: hidden;
+}
+
+.timer-progress-bar {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.25s linear;
+}
+
+.basket-accessories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.acc-tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.acc-tag.is-on {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+  color: var(--text);
+}
+
+.zone-rationale {
+  margin: 0;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  font-size: 0.9rem;
+  color: var(--text-soft);
+}
+
+.zone-rationale strong {
+  color: var(--accent);
+}
+
+/* ==================== KALKULAČKA PORCÍ ==================== */
+
+.servings-bar {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 15px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.servings-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.servings-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.servings-title {
+  font-weight: 700;
+  font-size: 0.98rem;
+}
+
+.servings-original {
+  font-size: 0.81rem;
+  color: var(--text-muted);
+}
+
+.servings-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.srv-btn {
+  min-width: 50px;
+  min-height: 50px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 1.45rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  transition: background 0.12s, border-color 0.12s, transform 0.08s;
+}
+
+.srv-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--accent);
+}
+
+.srv-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.srv-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.srv-current {
+  min-width: 104px;
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.match-alert {
+  padding: 11px 13px;
+  border-radius: var(--radius-md);
+  background: var(--dual-blaze-bg);
+  border: 1px solid var(--dual-blaze);
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.match-alert strong {
+  color: var(--dual-blaze);
+}
+
+/* ==================== SUROVINY, POSTUP A VLASTNÍ POZNÁMKA ==================== */
+
+.content-box {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.section-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.ing-group-title {
+  margin: 15px 0 7px;
+  font-size: 0.83rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.ing-group-title:first-child {
+  margin-top: 0;
+}
+
+.ingredients-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ing-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s, opacity 0.15s;
+}
+
+.ing-item:hover {
+  background: var(--bg-hover);
+}
+
+.check-box {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 2px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: transparent;
+  transition: all 0.12s;
+}
+
+.ing-item.is-checked,
+.step-item.is-checked {
+  opacity: 0.52;
+}
+
+.ing-item.is-checked .check-box,
+.step-item.is-checked .step-num {
+  background: var(--success);
+  border-color: var(--success);
+  color: #0b130e;
+}
+
+.ing-item.is-checked .ing-text,
+.step-item.is-checked .step-text {
+  text-decoration: line-through;
+}
+
+.ing-text {
+  flex: 1;
+  font-size: 0.95rem;
+}
+
+.ing-amount {
+  font-weight: 800;
+  color: var(--accent);
+  margin-right: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ing-note {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.ing-fixed-badge {
+  font-size: 0.72rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  margin-left: 6px;
+}
+
+.steps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-height: 52px;
+  padding: 13px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.12s, opacity 0.15s;
+}
+
+.step-item:hover {
+  background: var(--bg-hover);
+}
+
+.step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 0.86rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.step-text {
+  flex: 1;
+  font-size: 0.97rem;
+  line-height: 1.56;
+}
+
+.pro-tip-box {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  font-size: 0.92rem;
+}
+
+.pro-tip-box strong {
+  color: var(--accent);
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* Vlastní poznámka k receptu */
+.personal-note-box {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+
+.note-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.note-header strong {
+  font-size: 0.96rem;
+}
+
+.note-status {
+  font-size: 0.78rem;
+  color: var(--success);
+  font-weight: 600;
+}
+
+.personal-note-input {
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  resize: vertical;
+  font-size: 0.93rem;
+  line-height: 1.45;
+  outline: none;
+}
+
+.personal-note-input:focus {
+  border-color: var(--accent);
+}
+
+.recipe-origin-footer {
+  padding: 13px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.recipe-origin-footer a {
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.recipe-origin-footer a:hover {
+  color: var(--accent);
+}
+
+/* ==================== MOBILNÍ SPODNÍ PALCOVÁ LIŠTA (TELEFON <= 768px) ==================== */
+
+.mobile-bottom-dock {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .desktop-detail-actions {
+    display: none;
+  }
+
+  .servings-bar .servings-controls {
+    display: none;
+  }
+
+  .detail-view {
+    padding-bottom: calc(74px + env(safe-area-inset-bottom));
+  }
+
+  .mobile-bottom-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 14px calc(9px + env(safe-area-inset-bottom));
+    background: var(--glass-dock);
+    border-top: 1px solid var(--border-strong);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.35);
+  }
+
+  .dock-servings {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dock-srv-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-card);
+    color: var(--text);
+    font-size: 1.35rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dock-srv-btn:disabled {
+    opacity: 0.38;
+  }
+
+  .dock-srv-label {
+    min-width: 76px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 1.02rem;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dock-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .dock-icon-btn {
+    min-width: 46px;
+    height: 48px;
+    padding: 0 11px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-card);
+    color: var(--text);
+    font-weight: 800;
+    font-size: 0.92rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dock-icon-btn.is-fav {
+    color: #fbbf24;
+    border-color: var(--accent);
+    font-size: 1.2rem;
+  }
+
+  .dock-icon-btn.is-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #111318;
+  }
+}
+
+/* ==================== TOAST NOTIFIKACE ==================== */
+
+.toast {
+  position: fixed;
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 120;
+  max-width: min(92vw, 520px);
+  text-align: center;
+  background: var(--text);
+  color: var(--bg);
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+/* ==================== TISK DO PDF (ČISTÁ STRÁNKA A4) ==================== */
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 11mm 13mm;
+  }
+
+  :root,
+  [data-theme="dark"],
+  [data-theme="light"] {
+    --bg: #ffffff !important;
+    --bg-elevated: #ffffff !important;
+    --bg-card: #ffffff !important;
+    --bg-panel: #f8f9fa !important;
+    --border: #d1d5db !important;
+    --border-strong: #9ca3af !important;
+    --text: #111827 !important;
+    --text-muted: #4b5563 !important;
+    --text-soft: #1f2937 !important;
+    --accent: #b45309 !important;
+    --accent-bg: #fef3c7 !important;
+    --accent-border: #d97706 !important;
+    --shadow: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 10pt;
+    line-height: 1.4;
+  }
+
+  .no-print,
+  #catalog-view,
+  .site-header,
+  .detail-toolbar,
+  .mobile-bottom-dock,
+  .servings-bar,
+  .timer-controls,
+  .timer-progress-track,
+  .check-box,
+  .section-hint {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .container,
+  .main-content,
+  .detail-view {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  #detail-view {
+    display: block !important;
+  }
+
+  .detail-hero {
+    display: grid;
+    grid-template-columns: 1.35fr 0.65fr;
+    gap: 10mm;
+    padding: 0 0 4mm 0;
+    margin-bottom: 4mm;
+    border: none;
+    border-bottom: 1.5pt solid #111827;
+    border-radius: 0;
+    align-items: center;
+  }
+
+  .detail-title {
+    font-size: 17pt;
+    color: #111827 !important;
+  }
+
+  .print-servings-line {
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: #111827;
+    margin-top: 2mm;
+  }
+
+  .detail-hero-media {
+    max-height: 55mm !important;
+    border-radius: 3mm;
+    border: 0.5pt solid #d1d5db;
+  }
+
+  .detail-hero-media img {
+    max-height: 55mm !important;
+    width: 100%;
+    object-fit: cover;
+  }
+
+  .kitchen-workbench,
+  .workbench-left,
+  .workbench-right {
+    display: block !important;
+    position: static !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .tower-panel {
+    padding: 3.5mm 4mm;
+    margin-bottom: 4.5mm;
+    border: 1pt solid #9ca3af;
+    border-radius: 2.5mm;
+    background: #f9fafb !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .baskets-stack {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(65mm, 1fr));
+    gap: 3mm;
+    margin-bottom: 2.5mm;
+  }
+
+  .basket-card {
+    padding: 2.5mm 3mm;
+    gap: 1.5mm;
+    break-inside: avoid;
+  }
+
+  .led-value {
+    font-size: 13pt;
+  }
+
+  .content-box {
+    border: none;
+    padding: 0;
+    margin-bottom: 5mm;
+  }
+
+  .section-head {
+    margin-bottom: 2.5mm;
+    padding-bottom: 1.5mm;
+    border-bottom: 1pt solid #d1d5db;
+  }
+
+  .section-head h2 {
+    font-size: 12.5pt;
+  }
+
+  .ingredients-print-columns {
+    column-count: 2;
+    column-gap: 8mm;
+  }
+
+  .ing-group-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 2mm;
+  }
+
+  .ingredients-list {
+    gap: 1mm;
+  }
+
+  .ing-item {
+    min-height: 0;
+    padding: 1mm 0;
+    border: none;
+    border-bottom: 0.4pt dotted #d1d5db;
+    border-radius: 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    opacity: 1 !important;
+  }
+
+  .ing-item .ing-text,
+  .step-item .step-text {
+    text-decoration: none !important;
+  }
+
+  .steps-list {
+    gap: 2mm;
+  }
+
+  .step-item {
+    min-height: 0;
+    padding: 1.8mm 0;
+    border: none;
+    border-bottom: 0.4pt solid #e5e7eb;
+    border-radius: 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    opacity: 1 !important;
+  }
+
+  .step-num {
+    width: 19px;
+    height: 19px;
+    font-size: 8.5pt;
+    border: 1pt solid #111827;
+    color: #111827 !important;
+    background: transparent !important;
+  }
+
+  .pro-tip-box,
+  .print-note-box {
+    margin-top: 3.5mm;
+    padding: 2.5mm 3.5mm;
+    border: 0.8pt solid #9ca3af;
+    border-radius: 2mm;
+    background: #f9fafb !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

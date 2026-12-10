@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Vnější rám Cosori Turbo Tower Pro -->
+    <path
+        android:fillColor="#1A1E28"
+        android:strokeColor="#F59E0B"
+        android:strokeWidth="2.4"
+        android:pathData="M33,24 L75,24 C78.3,24 81,26.7 81,30 L81,78 C81,81.3 78.3,84 75,84 L33,84 C29.7,84 27,81.3 27,78 L27,30 C27,26.7 29.7,24 33,24 Z" />
+
+    <!-- Horní koš 4,3 l (modrá zóna) -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M35,31 L73,31 C74.7,31 76,32.3 76,34 L76,47 C76,48.7 74.7,50 73,50 L35,50 C33.3,50 32,48.7 32,47 L32,34 C32,32.3 33.3,31 35,31 Z" />
+    <!-- Madlo horního koše -->
+    <path
+        android:fillColor="#0F1115"
+        android:pathData="M45,39 L63,39 C64.1,39 65,39.9 65,41 C65,42.1 64.1,43 63,43 L45,43 C43.9,43 43,42.1 43,41 C43,39.9 43.9,39 45,39 Z" />
+
+    <!-- Spodní koš 6,5 l Dual Blaze (zlatá/měděná zóna) -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M35,54 L73,54 C74.7,54 76,55.3 76,57 L76,75 C76,76.7 74.7,78 73,78 L35,78 C33.3,78 32,76.7 32,75 L32,57 C32,55.3 33.3,54 35,54 Z" />
+    <!-- Madlo spodního koše -->
+    <path
+        android:fillColor="#0F1115"
+        android:pathData="M45,64 L63,64 C64.1,64 65,64.9 65,66 C65,67.1 64.1,68 63,68 L45,68 C43.9,68 43,67.1 43,66 C43,64.9 43.9,64 45,64 Z" />
+</vector>

@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+data/raw_recipes.json
+data/cache/
+app/data/recipes_cs.json
+app/images/*.webp
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
