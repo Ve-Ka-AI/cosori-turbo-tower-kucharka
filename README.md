@@ -15,6 +15,9 @@ Repozitář obsahuje **pouze čistý open-source kód** (bez cizích fotografií
 - **Adaptivní rozhraní pro Android telefon i kuchyňský tablet:**
   - **Na telefonu:** rychlé posuvné filtry, spodní palcová lišta pro okamžitou změnu porcí (`[-] 2 porce [+]`) a plná podpora systémového gesta *Zpět*.
   - **Na tabletu na šířku („Kuchyňský pult“):** vlevo trvale připnutý panel nastavení košů a suroviny, vpravo velkým písmem očíslované kroky čitelné z dálky.
+- **Interaktivní průvodce Ovládání & Tahák (český Shortcut Sheet):**
+  - Interaktivní vektorový dotykový panel (režimy `SYNC`, `3 patra s kovovým roštem`, `MATCH`, `1 koš`, `2 koše & pauza 1 koše`) a rozklikávací návod přesné sekvence tlačítek u každého receptu.
+  - Hardwarová tabulka všech **7 programů** (rozsahy teplot/časů, aktivní horní a spodní spirály Dual Blaze a úrovně otáček DC ventilátoru Level 1–5) + vyhledávatelný rychlý tahák **37 základních surovin** (včetně mražených) se spuštěním minutky na 1 klepnutí a tiskem **2stránkového A4 taháku** na lednici.
 - **Kuchyňské funkce 100 % offline:**
   - **Vestavěná minutka u každého koše** (včetně zvukového i vibračního upozornění v polovině času, pokud recept vyžaduje protřepání/otočení).
   - **Zámek zhasínání displeje** (hardwarový *Keep Screen On*), aby obrazovka během vaření nezhasínala.

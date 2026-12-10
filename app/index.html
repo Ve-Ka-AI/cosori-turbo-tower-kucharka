@@ -62,6 +62,17 @@
   </header>
 
   <main class="container main-content">
+    <!-- ==================== HORNÍ PŘEPÍNAČ REŽIMŮ (RECEPTY vs. OVLÁDÁNÍ & TAHÁK) ==================== -->
+    <nav class="top-view-tabs no-print" id="top-view-tabs" aria-label="Hlavní sekce aplikace">
+      <button type="button" class="view-tab-btn is-active" id="tab-catalog-btn" data-tab="catalog">
+        <span>📖 Recepty</span>
+        <span class="tab-count-pill" id="tab-recipes-count">133</span>
+      </button>
+      <button type="button" class="view-tab-btn" id="tab-guide-btn" data-tab="guide">
+        <span>🎛 Ovládání &amp; Tahák</span>
+      </button>
+    </nav>
+
     <!-- ==================== KATALOG RECEPTŮ ==================== -->
     <section id="catalog-view" class="catalog-view">
       <div class="filters-panel no-print">
@@ -117,6 +128,26 @@
         <p class="empty-title" id="empty-state-msg">Žádný recept neodpovídá zvolenému filtru.</p>
         <button type="button" id="empty-reset-btn" class="primary-btn">Zobrazit všechny recepty</button>
       </div>
+    </section>
+
+    <!-- ==================== OVLÁDÁNÍ & KUCHAŘSKÝ TAHÁK ==================== -->
+    <section id="guide-view" class="guide-view" hidden>
+      <div class="guide-toolbar no-print">
+        <div>
+          <h1 class="guide-main-title">Ovládání &amp; Rychlý tahák Cosori Turbo Tower Pro 10,8 l</h1>
+          <p class="guide-main-sub">Kompletní český překlad a interaktivní průvodce originální kartou Shortcut Sheet (časy, teploty, spirály a 3patrové pečení)</p>
+        </div>
+        <button type="button" id="print-guide-btn" class="action-btn primary-action-btn">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 9V2h12v7"></path>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span>Vytisknout tahák A4</span>
+        </button>
+      </div>
+
+      <div id="guide-dynamic-content"></div>
     </section>
 
     <!-- ==================== DETAIL RECEPTU (KUCHYŇSKÝ REŽIM) ==================== -->

@@ -1,8 +1,9 @@
-const CACHE_NAME = "cosori-tower-pro-v4";
+const CACHE_NAME = "cosori-tower-pro-v5";
 const STATIC_SHELL = [
   "./manifest.json",
   "./css/styles.css",
   "./js/app.js",
+  "./js/cheatsheet.js",
   "./js/scaling.js",
   "./js/timer.js",
   "./js/wakelock.js",

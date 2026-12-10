@@ -26,6 +26,16 @@ SYSTEM_PROMPT_PATH = ROOT_DIR / "prompts" / "system_transform.txt"
 
 FORBIDDEN_SUBSTRINGS = ("°f", "cup", " oz", " lb", "kosher", "cooking spray")
 
+PROGRAM_LIMITS: dict[str, tuple[int, int, int, int]] = {
+    "Air Fry": (120, 230, 1, 60),
+    "Bake": (80, 205, 1, 60),
+    "Roast": (175, 230, 1, 60),
+    "Grill": (160, 230, 1, 60),
+    "Reheat": (40, 205, 1, 60),
+    "Dry": (35, 95, 30, 1440),
+    "Proof": (30, 45, 15, 720),
+}
+
 # Pilot priority queue: 3 EN (incl. crispy-skinned-duck-breast) + 2 DE SYNC recipes
 PILOT_PRIORITY_PATTERNS = [
     "crispy-skinned-duck-breast",
@@ -119,6 +129,16 @@ def check_czech_quality(recipe: RecipeCS) -> list[str]:
             issues.append(f"baskets[{idx}].temp_c={b.temp_c} je mimo rozsah 30–230 °C.")
         if b.temp_c % 5 != 0:
             issues.append(f"baskets[{idx}].temp_c={b.temp_c} není dělitelná 5.")
+        if b.program in PROGRAM_LIMITS:
+            tmin, tmax, mmin, mmax = PROGRAM_LIMITS[b.program]
+            if not (tmin <= b.temp_c <= tmax):
+                issues.append(
+                    f"baskets[{idx}] program {b.program} má hardwarový rozsah {tmin}–{tmax} °C (zvoleno {b.temp_c} °C)."
+                )
+            if not (mmin <= b.time_min <= mmax):
+                issues.append(
+                    f"baskets[{idx}] program {b.program} má časovač {mmin}–{mmax} min na cyklus (zvoleno {b.time_min} min)."
+                )
 
     cz_texts: list[tuple[str, str]] = [
         ("title_cs", recipe.title_cs),

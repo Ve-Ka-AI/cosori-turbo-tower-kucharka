@@ -111,9 +111,10 @@ export class BasketTimerManager {
 
   toggle(slug, basketIdx, defaultMinutes, shakeOrFlip, basketLabel) {
     ensureAudioContext();
-    const t = this.getTimer(slug, basketIdx, defaultMinutes, shakeOrFlip);
+    let t = this.getTimer(slug, basketIdx, defaultMinutes, shakeOrFlip);
     if (t.finished) {
       this.reset(slug, basketIdx, defaultMinutes, shakeOrFlip);
+      t = this.getTimer(slug, basketIdx, defaultMinutes, shakeOrFlip);
     }
     if (t.running) {
       t.remainingSec = Math.max(0, (t.endTimeMs - Date.now()) / 1000);

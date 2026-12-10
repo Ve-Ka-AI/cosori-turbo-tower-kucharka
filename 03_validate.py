@@ -20,6 +20,16 @@ FORBIDDEN_TERMS = [
     ("cooking spray", "cooking spray"),
 ]
 
+PROGRAM_LIMITS: dict[str, tuple[int, int, int, int]] = {
+    "Air Fry": (120, 230, 1, 60),
+    "Bake": (80, 205, 1, 60),
+    "Roast": (175, 230, 1, 60),
+    "Grill": (160, 230, 1, 60),
+    "Reheat": (40, 205, 1, 60),
+    "Dry": (35, 95, 30, 1440),
+    "Proof": (30, 45, 15, 720),
+}
+
 
 def collect_czech_fields(recipe: RecipeCS) -> list[tuple[str, str]]:
     fields: list[tuple[str, str]] = [
@@ -101,6 +111,16 @@ def main() -> None:
                 errors.append(
                     f"[{recipe.slug}] baskets[{b_idx}].temp_c = {b.temp_c} °C není dělitelná 5."
                 )
+            if b.program in PROGRAM_LIMITS:
+                tmin, tmax, mmin, mmax = PROGRAM_LIMITS[b.program]
+                if not (tmin <= b.temp_c <= tmax):
+                    errors.append(
+                        f"[{recipe.slug}] baskets[{b_idx}] program {b.program} neumožňuje {b.temp_c} °C (rozsah {tmin}–{tmax} °C)."
+                    )
+                if not (mmin <= b.time_min <= mmax):
+                    errors.append(
+                        f"[{recipe.slug}] baskets[{b_idx}] program {b.program} neumožňuje {b.time_min} min (rozsah {mmin}–{mmax} min)."
+                    )
 
         # 3. Kontrola existence obrázku app/images/{slug}.webp
         img_path = IMAGES_DIR / f"{recipe.slug}.webp"

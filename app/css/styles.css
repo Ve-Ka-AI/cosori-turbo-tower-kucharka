@@ -1518,6 +1518,537 @@ a:hover {
   }
 }
 
+/* ==================== HORNÍ ZÁLOŽKY REŽIMŮ & PRŮVODCE OVLÁDÁNÍM + TAHÁK ==================== */
+
+.top-view-tabs {
+  display: inline-flex;
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+}
+
+.view-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 0.94rem;
+  transition: all 0.15s;
+}
+
+.view-tab-btn:hover {
+  color: var(--text);
+}
+
+.view-tab-btn.is-active {
+  background: var(--accent);
+  color: #111318;
+}
+
+.tab-count-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  background: rgba(15, 17, 21, 0.22);
+}
+
+@media (max-width: 560px) {
+  .top-view-tabs {
+    display: flex;
+    width: 100%;
+  }
+  .view-tab-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 0 10px;
+    font-size: 0.88rem;
+  }
+}
+
+.guide-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.guide-main-title {
+  margin: 0 0 4px;
+  font-size: clamp(1.3rem, 2.3vw, 1.75rem);
+}
+
+.guide-main-sub {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.guide-section {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.guide-sec-title {
+  margin: 0 0 14px;
+  font-size: 1.16rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Interaktivní SVG dotykový panel + 3patrové schéma */
+.panel-figures-grid {
+  display: grid;
+  grid-template-columns: 1fr 235px;
+  gap: 16px;
+  align-items: stretch;
+  margin: 14px 0;
+}
+
+@media (max-width: 860px) {
+  .panel-figures-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.svg-panel-wrap {
+  background: #0d1016;
+  border: 1px solid #2b3242;
+  border-radius: var(--radius-md);
+  padding: 12px 12px 8px;
+}
+
+.cosori-panel-svg,
+.cosori-tower-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.svg-caption {
+  margin: 6px 0 2px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: #9ca6b8;
+}
+
+.svg-tower-diagram {
+  background: #0d1016;
+  border: 1px solid #2b3242;
+  border-radius: var(--radius-md);
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.svg-tower-diagram.is-highlighted {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+}
+
+.svg-hl {
+  color: #6b768c;
+  transition: color 0.18s;
+}
+
+.svg-hl .svg-circle,
+.svg-hl .svg-pill {
+  fill: #1a1f2b;
+  stroke: #3f485c;
+  stroke-width: 1.8;
+  transition: all 0.18s;
+}
+
+.svg-hl .svg-chevron {
+  stroke: #6b768c;
+}
+
+.svg-hl .svg-pill-txt,
+.svg-hl .svg-zone-num,
+.svg-hl .svg-play-txt,
+.svg-hl .svg-small-lbl {
+  fill: #aeb7c8;
+  font-weight: 800;
+  font-family: system-ui, sans-serif;
+}
+
+.svg-hl .svg-pill-txt,
+.svg-hl .svg-small-lbl {
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+}
+
+.svg-hl .svg-zone-num {
+  font-size: 14px;
+}
+
+.svg-hl .svg-play-txt {
+  font-size: 12px;
+}
+
+.svg-callout {
+  fill: #64748b;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.svg-hl.is-lit {
+  color: #fbbf24;
+}
+
+.svg-hl.is-lit .svg-circle,
+.svg-hl.is-lit .svg-pill {
+  fill: rgba(245, 158, 11, 0.24);
+  stroke: #fbbf24;
+  stroke-width: 2.4;
+}
+
+.svg-hl.is-lit .svg-pill-txt,
+.svg-hl.is-lit .svg-zone-num,
+.svg-hl.is-lit .svg-play-txt,
+.svg-hl.is-lit .svg-small-lbl {
+  fill: #fde68a;
+}
+
+.svg-hl.is-lit .svg-chevron {
+  stroke: #fbbf24;
+}
+
+.svg-conn-line {
+  stroke: #2c3344;
+  transition: stroke 0.18s;
+}
+
+.svg-conn-line.is-lit {
+  stroke: #fbbf24;
+}
+
+.svg-lcd-zone {
+  fill: #38bdf8;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.svg-lcd-digits {
+  fill: #f8fafc;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.svg-lcd-digits.is-amber {
+  fill: #fbbf24;
+}
+
+.svg-standby {
+  fill: #94a3b8;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.svg-prog {
+  cursor: pointer;
+}
+
+.svg-prog-box {
+  fill: #181c26;
+  stroke: #31384a;
+  stroke-width: 1.5;
+  transition: all 0.15s;
+}
+
+.svg-prog-text {
+  fill: #cbd5e1;
+  font-size: 9.8px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.svg-prog:hover .svg-prog-box {
+  stroke: #94a3b8;
+}
+
+.svg-prog.is-selected .svg-prog-box {
+  fill: rgba(245, 158, 11, 0.24);
+  stroke: #f59e0b;
+  stroke-width: 2.2;
+}
+
+.svg-prog.is-selected .svg-prog-text {
+  fill: #fde68a;
+}
+
+.svg-tower-hdr {
+  fill: #e2e8f0;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.svg-zone-tag {
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.svg-zone-tag.is-blue {
+  fill: #7dd3fc;
+}
+
+.svg-zone-tag.is-amber {
+  fill: #fcd34d;
+}
+
+.svg-layer-desc {
+  fill: #cbd5e1;
+  font-size: 9.6px;
+  font-weight: 600;
+}
+
+.svg-layer-desc.is-bright {
+  fill: #fde68a;
+  font-weight: 700;
+}
+
+.mode-walkthrough-box {
+  background: var(--bg-panel);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-md);
+  padding: 15px 18px;
+  margin-top: 12px;
+}
+
+.mode-walkthrough-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.mode-walkthrough-steps {
+  margin: 0 0 10px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.94rem;
+}
+
+.mode-walkthrough-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  font-size: 0.88rem;
+  color: var(--text-soft);
+}
+
+.legend-details {
+  margin-top: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 14px;
+  font-size: 0.86rem;
+}
+
+.legend-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+.legend-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 6px 16px;
+  margin-top: 10px;
+}
+
+.legend-item strong {
+  color: var(--accent);
+  display: inline-block;
+  min-width: 20px;
+}
+
+/* Rozklikávací návod tlačítek uvnitř detailu receptu */
+.panel-howto-details {
+  margin-top: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 10px 13px;
+}
+
+.panel-howto-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--accent);
+  user-select: none;
+}
+
+.panel-howto-list {
+  margin: 10px 0 2px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.89rem;
+  color: var(--text-soft);
+}
+
+/* Tabulky programů a 37 surovin */
+.table-scroll-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.cosori-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.89rem;
+  min-width: 680px;
+}
+
+.cosori-table th,
+.cosori-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.cosori-table th {
+  background: var(--bg-panel);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.cosori-table tbody tr:hover {
+  background: var(--bg-hover);
+}
+
+.cosori-table tbody tr.is-highlighted-row {
+  background: var(--accent-bg);
+}
+
+.coil-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.coil-badge small {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.coil-badge.is-off {
+  color: var(--thermo);
+}
+
+.fan-pill {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: var(--top-zone-bg);
+  color: var(--top-zone);
+  white-space: nowrap;
+}
+
+.safety-rules-box {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--thermo-bg);
+  border: 1px solid rgba(239, 68, 68, 0.38);
+  font-size: 0.89rem;
+}
+
+.safety-rules-box strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--thermo);
+}
+
+.safety-rules-box ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.quick-chart-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.prog-usage-sub {
+  margin-top: 3px;
+  font-size: 0.79rem;
+  line-height: 1.38;
+  color: var(--text-muted);
+}
+
+.quick-row-hidden {
+  display: none;
+}
+
+.quick-empty-msg {
+  padding: 18px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.quick-timer-cell {
+  white-space: nowrap;
+}
+
+.quick-timer-btn {
+  min-height: 36px;
+  padding: 0 11px;
+  font-size: 0.82rem;
+}
+
 /* ==================== TOAST NOTIFIKACE ==================== */
 
 .toast {
@@ -1573,7 +2104,10 @@ a:hover {
   .no-print,
   #catalog-view,
   .site-header,
+  .top-view-tabs,
   .detail-toolbar,
+  .guide-toolbar,
+  .quick-chart-controls,
   .mobile-bottom-dock,
   .servings-bar,
   .timer-controls,
@@ -1589,14 +2123,61 @@ a:hover {
 
   .container,
   .main-content,
-  .detail-view {
+  .detail-view,
+  .guide-view {
     max-width: 100% !important;
     padding: 0 !important;
     margin: 0 !important;
   }
 
-  #detail-view {
+  #detail-view:not([hidden]) {
     display: block !important;
+  }
+
+  #guide-view:not([hidden]) {
+    display: block !important;
+  }
+
+  .guide-section {
+    padding: 0;
+    margin-bottom: 5mm;
+    border: none;
+  }
+
+  .guide-page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .cosori-table {
+    min-width: 0 !important;
+    font-size: 8.4pt;
+  }
+
+  .cosori-table th,
+  .cosori-table td {
+    padding: 1.4mm 2mm;
+    border-bottom: 0.4pt solid #d1d5db;
+  }
+
+  .quick-timer-col {
+    display: none !important;
+  }
+
+  .quick-row-hidden {
+    display: table-row !important;
+  }
+
+  .print-guide-header {
+    font-size: 12pt;
+    margin-bottom: 3.5mm;
+    padding-bottom: 2mm;
+    border-bottom: 1.5pt solid #111827;
+  }
+
+  .prog-usage-sub {
+    font-size: 7.4pt;
+    line-height: 1.28;
   }
 
   .detail-hero {

@@ -1,6 +1,19 @@
 import { formatScaledAmount, formatServingsLabel, inflectUnitCs } from "./scaling.js";
 import { BasketTimerManager, formatMmSs } from "./timer.js";
 import { WakeLockController } from "./wakelock.js";
+import {
+  HARDWARE_PROGRAMS,
+  PANEL_MODES,
+  CALLOUT_LEGEND,
+  FOOD_GROUPS,
+  QUICK_FOOD_CHART,
+  SAFETY_RULES_CS,
+  buildRecipeButtonStepsCs,
+  renderTouchPanelSvg,
+  renderCoilIcons,
+} from "./cheatsheet.js";
+
+const QUICK_CHART_TIMER_SLUG = "__quickchart__";
 
 const CATEGORY_LABELS = {
   hlavni_chod: "Hlavní chod",
@@ -85,6 +98,12 @@ function saveNoteForSlug(slug, text) {
 
 const state = {
   recipes: [],
+  activeTab: "catalog",
+  panelModeId: "sync",
+  selectedProgramId: "Air Fry",
+  quickSearch: "",
+  quickGroup: "all",
+  guideInitialized: false,
   searchQuery: "",
   categoryFilter: "all",
   modeFilter: "all",
@@ -99,7 +118,14 @@ const state = {
 };
 
 // DOM references
+const topViewTabs = document.getElementById("top-view-tabs");
+const tabCatalogBtn = document.getElementById("tab-catalog-btn");
+const tabGuideBtn = document.getElementById("tab-guide-btn");
+const tabRecipesCount = document.getElementById("tab-recipes-count");
 const catalogView = document.getElementById("catalog-view");
+const guideView = document.getElementById("guide-view");
+const guideContent = document.getElementById("guide-dynamic-content");
+const printGuideBtn = document.getElementById("print-guide-btn");
 const detailView = document.getElementById("detail-view");
 const detailContent = document.getElementById("recipe-detail-content");
 const recipesGrid = document.getElementById("recipes-grid");
@@ -177,6 +203,7 @@ const timerManager = new BasketTimerManager((_timers, alertMsg) => {
     showToast(alertMsg, 4600);
   }
   updateActiveRecipeTimersDom();
+  updateQuickChartTimersDom();
 });
 
 function initTheme() {
@@ -204,7 +231,8 @@ function applyTheme(theme) {
 
 function parseHash() {
   const raw = window.location.hash.replace(/^#/, "").trim();
-  if (!raw) return { slug: null, servings: null };
+  if (!raw) return { tab: "catalog", slug: null, servings: null };
+  if (raw === "guide") return { tab: "guide", slug: null, servings: null };
   const params = new URLSearchParams(raw);
   const slug = params.get("recipe");
   const srvRaw = params.get("servings");
@@ -213,18 +241,66 @@ function parseHash() {
     parsedSrv && Number.isFinite(parsedSrv) && parsedSrv >= 1 && parsedSrv <= 24
       ? parsedSrv
       : null;
-  return { slug, servings };
+  return { tab: "catalog", slug, servings };
 }
 
-function updateUrlHash(slug, servings, replace = false) {
-  const nextHash = slug ? `#recipe=${encodeURIComponent(slug)}&servings=${servings}` : "";
+function updateUrlHash(slug, servings, replace = false, tab = "catalog") {
+  const nextHash = slug
+    ? `#recipe=${encodeURIComponent(slug)}&servings=${servings}`
+    : tab === "guide"
+    ? "#guide"
+    : "";
   const base = window.location.pathname + window.location.search;
   if (replace) {
     window.history.replaceState(null, "", base + nextHash);
   } else if (nextHash) {
-    window.history.pushState({ recipe: slug }, "", base + nextHash);
+    window.history.pushState(slug ? { recipe: slug } : { tab }, "", base + nextHash);
   } else {
     window.history.pushState(null, "", base);
+  }
+}
+
+function syncTabButtonsDom() {
+  const isGuide = state.activeTab === "guide";
+  tabCatalogBtn?.classList.toggle("is-active", !isGuide);
+  tabGuideBtn?.classList.toggle("is-active", isGuide);
+}
+
+function switchMainTab(tabName, pushHistory = true) {
+  const nextTab = tabName === "guide" ? "guide" : "catalog";
+  if (state.activeTab === "catalog" && nextTab === "guide" && !state.activeRecipe) {
+    state.catalogScrollY = window.scrollY || 0;
+  }
+
+  const wasInRecipe = Boolean(state.activeRecipe);
+  state.activeRecipe = null;
+  state.activeTab = nextTab;
+
+  detailView.hidden = true;
+  if (topViewTabs) topViewTabs.hidden = false;
+  catalogView.hidden = nextTab !== "catalog";
+  if (guideView) guideView.hidden = nextTab !== "guide";
+  syncTabButtonsDom();
+
+  if (wasInRecipe) {
+    wakeController.release();
+  }
+
+  if (nextTab === "guide") {
+    document.title = "Ovládání & Tahák – Cosori Turbo Tower Pro 10,8 l";
+    ensureGuideRendered();
+    updateQuickChartTimersDom();
+    if (pushHistory && window.location.hash !== "#guide") {
+      updateUrlHash(null, 2, false, "guide");
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  } else {
+    document.title = "Cosori Kuchařka – Turbo Tower Pro 10,8 l";
+    renderCatalog();
+    if (pushHistory && window.location.hash) {
+      updateUrlHash(null, 2, false, "catalog");
+    }
+    window.scrollTo({ top: state.catalogScrollY || 0, behavior: "instant" });
   }
 }
 
@@ -232,6 +308,11 @@ function updateUrlHash(slug, servings, replace = false) {
 window.__cosoriHandleBack = function () {
   if (state.activeRecipe) {
     closeRecipe(false);
+    return true;
+  }
+  if (state.activeTab === "guide") {
+    switchMainTab("catalog", false);
+    updateUrlHash(null, 2, true, "catalog");
     return true;
   }
   return false;
@@ -418,7 +499,9 @@ function openRecipe(slug, explicitServings = null, pushHistory = true) {
     state.checkedSteps = new Set();
   }
 
+  if (topViewTabs) topViewTabs.hidden = true;
   catalogView.hidden = true;
+  if (guideView) guideView.hidden = true;
   detailView.hidden = false;
   document.title = `${recipe.title_cs} – Cosori Kuchařka`;
 
@@ -436,15 +519,19 @@ function openRecipe(slug, explicitServings = null, pushHistory = true) {
 
 function closeRecipe(replaceHash = false) {
   state.activeRecipe = null;
+  state.activeTab = "catalog";
   detailView.hidden = true;
+  if (guideView) guideView.hidden = true;
+  if (topViewTabs) topViewTabs.hidden = false;
   catalogView.hidden = false;
+  syncTabButtonsDom();
   document.title = "Cosori Kuchařka – Turbo Tower Pro 10,8 l";
   renderCatalog();
 
   if (replaceHash) {
-    updateUrlHash(null, 2, true);
+    updateUrlHash(null, 2, true, "catalog");
   } else if (window.location.hash) {
-    updateUrlHash(null, 2, false);
+    updateUrlHash(null, 2, false, "catalog");
   }
 
   window.scrollTo({ top: state.catalogScrollY || 0, behavior: "instant" });
@@ -555,6 +642,364 @@ function updateActiveRecipeTimersDom() {
   });
 }
 
+function isRecipeSimultaneousSync(recipe) {
+  if (!recipe) return false;
+  const baskets = recipe.baskets || [];
+  const distinctBasketIds = new Set(baskets.map((b) => b.basket));
+  return (
+    recipe.recommended_mode_2_servings === "sync_oba_kose" ||
+    (distinctBasketIds.size > 1 && !baskets.some((b) => b.basket === "oba_match"))
+  );
+}
+
+/* ==================== OVLÁDÁNÍ & KUCHAŘSKÝ TAHÁK (SHORTCUT SHEET) ==================== */
+
+const QUICK_CHART_INDEXED = QUICK_FOOD_CHART.map((item, idx) => ({
+  ...item,
+  idx,
+  _searchBlob: normalizeSearchText(
+    `${item.nameCs} ${item.groupCs} ${item.cutCs} ${item.basketCs} ${item.program}`
+  ),
+}));
+
+function renderGuidePanelSlotHtml() {
+  const activeMode = state.panelModeId
+    ? PANEL_MODES.find((m) => m.id === state.panelModeId) || null
+    : null;
+  const selectedProg =
+    HARDWARE_PROGRAMS.find((p) => p.id === state.selectedProgramId) || HARDWARE_PROGRAMS[0];
+
+  const svgHtml = renderTouchPanelSvg(activeMode, selectedProg);
+
+  if (activeMode) {
+    const stepsHtml = activeMode.stepsCs
+      .map((s) => `<li>${escapeHtml(s)}</li>`)
+      .join("");
+    return `
+      ${svgHtml}
+      <div class="mode-walkthrough-box">
+        <div class="mode-walkthrough-head">
+          <strong>${escapeHtml(activeMode.titleCs)}</strong>
+          <span class="kicker-pill">${escapeHtml(activeMode.badgeCs)}</span>
+        </div>
+        <ol class="mode-walkthrough-steps">${stepsHtml}</ol>
+        <p class="mode-walkthrough-note">
+          <strong>💡 Praktická zkušenost:</strong> ${escapeHtml(activeMode.noteCs)}
+        </p>
+      </div>
+    `;
+  }
+
+  return `
+    ${svgHtml}
+    <div class="mode-walkthrough-box">
+      <div class="mode-walkthrough-head">
+        <strong>Program ${escapeHtml(selectedProg.id.toUpperCase())} – ${escapeHtml(selectedProg.labelCs)}</strong>
+        <span class="fan-pill">DC ventilátor: Level ${selectedProg.fanLevel} / 5</span>
+      </div>
+      <ul class="mode-walkthrough-steps">
+        <li><strong>Výchozí hodnoty:</strong> ${selectedProg.defaultTemp} °C · ${escapeHtml(selectedProg.defaultTimeLabel)} (nastavitelný rozsah <strong>${escapeHtml(selectedProg.tempRange)}</strong>, čas <strong>${escapeHtml(selectedProg.timeRange)}</strong>).</li>
+        <li><strong>Horní koš 1 (4,3 l):</strong> horní spirála – ${escapeHtml(selectedProg.zone1Top.text)}.</li>
+        <li><strong>Spodní koš 2 (6,5 l Dual Blaze):</strong> horní spirála – ${escapeHtml(selectedProg.zone2Top.text)} · spodní spirála – <strong>${escapeHtml(selectedProg.zone2Bottom.text)}</strong>.</li>
+      </ul>
+      <p class="mode-walkthrough-note">
+        <strong>Ideální využití:</strong> ${escapeHtml(selectedProg.usageCs)}
+      </p>
+    </div>
+  `;
+}
+
+function syncGuidePanelAndProgramHighlight() {
+  if (!state.guideInitialized || !guideContent) return;
+
+  const slotEl = document.getElementById("guide-panel-interactive-slot");
+  if (slotEl) {
+    slotEl.innerHTML = renderGuidePanelSlotHtml();
+  }
+
+  guideContent
+    .querySelectorAll("[data-panel-mode]")
+    .forEach((btn) => btn.classList.toggle("is-active", btn.dataset.panelMode === state.panelModeId));
+
+  guideContent
+    .querySelectorAll("[data-program-row]")
+    .forEach((row) =>
+      row.classList.toggle(
+        "is-highlighted-row",
+        !state.panelModeId && row.dataset.programRow === state.selectedProgramId
+      )
+    );
+}
+
+function applyQuickChartFilters() {
+  if (!state.guideInitialized || !guideContent) return;
+  const q = normalizeSearchText(state.quickSearch.trim());
+  const grp = state.quickGroup;
+  let visibleCount = 0;
+
+  QUICK_CHART_INDEXED.forEach((item) => {
+    const matchGroup = grp === "all" || item.group === grp;
+    const matchQuery = !q || item._searchBlob.includes(q);
+    const show = matchGroup && matchQuery;
+    if (show) visibleCount += 1;
+    const rowEl = document.getElementById(`quick-row-${item.idx}`);
+    if (rowEl) {
+      rowEl.classList.toggle("quick-row-hidden", !show);
+    }
+  });
+
+  const countEl = document.getElementById("quick-chart-count");
+  if (countEl) {
+    countEl.textContent = `Zobrazeno ${visibleCount} z ${QUICK_CHART_INDEXED.length} surovin`;
+  }
+  const clearEl = document.getElementById("quick-search-clear");
+  if (clearEl) {
+    clearEl.hidden = state.quickSearch.length === 0;
+  }
+  const emptyEl = document.getElementById("quick-empty-msg");
+  if (emptyEl) {
+    emptyEl.hidden = visibleCount > 0;
+  }
+
+  guideContent
+    .querySelectorAll("[data-quick-group]")
+    .forEach((btn) => btn.classList.toggle("is-active", btn.dataset.quickGroup === grp));
+}
+
+function updateQuickChartTimersDom() {
+  if (!state.guideInitialized) return;
+  QUICK_CHART_INDEXED.forEach((item) => {
+    const key = timerManager.makeKey(QUICK_CHART_TIMER_SLUG, item.idx);
+    const t = timerManager.timers.get(key);
+    const btnEl = document.querySelector(`[data-quick-timer="${item.idx}"]`);
+    const resetEl = document.querySelector(`[data-quick-reset="${item.idx}"]`);
+    if (!btnEl) return;
+
+    if (!t) {
+      btnEl.classList.remove("is-running", "is-finished");
+      btnEl.textContent = `⏱ ${item.defaultMin} min`;
+      if (resetEl) resetEl.hidden = true;
+      return;
+    }
+
+    btnEl.classList.toggle("is-running", t.running);
+    btnEl.classList.toggle("is-finished", t.finished);
+    if (t.finished) {
+      btnEl.textContent = "✅ Hotovo";
+    } else if (t.running) {
+      btnEl.textContent = `⏸ ${formatMmSs(t.remainingSec)}`;
+    } else if (t.remainingSec < t.totalSec) {
+      btnEl.textContent = `▶ ${formatMmSs(t.remainingSec)}`;
+    } else {
+      btnEl.textContent = `⏱ ${item.defaultMin} min`;
+    }
+    if (resetEl) {
+      resetEl.hidden = !t.running && !t.finished && t.remainingSec === t.totalSec;
+    }
+  });
+}
+
+function ensureGuideRendered() {
+  if (state.guideInitialized || !guideContent) return;
+
+  const modeChipsHtml = PANEL_MODES.map(
+    (m) => `
+      <button type="button" class="filter-chip ${m.id === state.panelModeId ? "is-active" : ""}" data-panel-mode="${escapeHtml(m.id)}">
+        ${escapeHtml(m.titleCs)}
+      </button>
+    `
+  ).join("");
+
+  const legendItemsHtml = CALLOUT_LEGEND.map(
+    ([code, desc]) =>
+      `<div class="legend-item"><strong>${escapeHtml(code)}</strong> ${escapeHtml(desc)}</div>`
+  ).join("");
+
+  const programRowsHtml = HARDWARE_PROGRAMS.map(
+    (p) => `
+      <tr data-program-row="${escapeHtml(p.id)}" style="cursor:pointer" title="Klepnutím zobrazíte program na dotykovém panelu">
+        <td>
+          <strong>${escapeHtml(p.id)}</strong> · ${escapeHtml(p.labelCs)}
+          <div class="prog-usage-sub">${escapeHtml(p.usageCs)}</div>
+        </td>
+        <td style="white-space:nowrap">
+          <strong>${p.defaultTemp} °C · ${escapeHtml(p.defaultTimeLabel)}</strong>
+          <div class="prog-usage-sub">${escapeHtml(p.tempRange)}<br>${escapeHtml(p.timeRange)}</div>
+        </td>
+        <td>${renderCoilIcons(p.zone1Top)}</td>
+        <td>${renderCoilIcons(p.zone2Top)}</td>
+        <td>${renderCoilIcons(p.zone2Bottom)}</td>
+        <td><span class="fan-pill">Level ${p.fanLevel} / 5</span></td>
+      </tr>
+    `
+  ).join("");
+
+  const safetyItemsHtml = SAFETY_RULES_CS.map((rule) => `<li>${escapeHtml(rule)}</li>`).join("");
+
+  const foodGroupChipsHtml = FOOD_GROUPS.map(
+    (g) => `
+      <button type="button" class="filter-chip ${g.id === state.quickGroup ? "is-active" : ""}" data-quick-group="${escapeHtml(g.id)}">
+        ${escapeHtml(g.labelCs)}
+      </button>
+    `
+  ).join("");
+
+  const quickRowsHtml = QUICK_CHART_INDEXED.map(
+    (item) => `
+      <tr id="quick-row-${item.idx}">
+        <td>
+          <strong>${escapeHtml(item.nameCs)}</strong>
+          <div class="prog-usage-sub">${escapeHtml(item.groupCs)}</div>
+        </td>
+        <td>
+          <strong>${escapeHtml(item.amountCs)}</strong>
+          <div class="prog-usage-sub">${escapeHtml(item.cutCs)}</div>
+        </td>
+        <td>
+          ${escapeHtml(item.basketCs)}
+          ${
+            item.shake
+              ? '<div class="prog-usage-sub">↻ v polovině otočit / protřepat</div>'
+              : ""
+          }
+        </td>
+        <td><span class="basket-program">${escapeHtml(item.program)}</span></td>
+        <td style="white-space:nowrap"><strong>${item.tempC} °C</strong></td>
+        <td style="white-space:nowrap"><strong>${escapeHtml(item.timeRange)} min</strong></td>
+        <td class="quick-timer-col quick-timer-cell no-print">
+          <div class="timer-controls">
+            <button
+              type="button"
+              class="timer-btn quick-timer-btn"
+              data-quick-timer="${item.idx}"
+              title="Spustit minutku na ${item.defaultMin} min"
+            >⏱ ${item.defaultMin} min</button>
+            <button
+              type="button"
+              class="timer-reset-btn"
+              data-quick-reset="${item.idx}"
+              title="Resetovat minutku"
+              aria-label="Resetovat minutku"
+              hidden
+            >↺</button>
+          </div>
+        </td>
+      </tr>
+    `
+  ).join("");
+
+  guideContent.innerHTML = `
+    <div class="print-only print-guide-header">
+      <strong>COSORI Turbo Tower Pro 10,8 l Dual Blaze</strong> – Český přehled ovládání, 7 programů a kuchařský tahák (37 surovin)
+    </div>
+
+    <section class="guide-section" aria-label="Interaktivní ovládací panel a režimy košů">
+      <h2 class="guide-sec-title">
+        <span>1. Dotykový ovládací panel &amp; 3patrové pečení s roštem</span>
+        <span class="section-hint no-print">Klepněte na režim nebo na ikonu programu přímo na displeji</span>
+      </h2>
+      <div class="chip-row no-print" id="guide-mode-chips" role="group" aria-label="Režimy vaření">
+        ${modeChipsHtml}
+      </div>
+      <div id="guide-panel-interactive-slot">
+        ${renderGuidePanelSlotHtml()}
+      </div>
+      <details class="legend-details no-print">
+        <summary>🔤 Vysvětlivky symbolů A–N na ovládacím panelu (podle originálního manuálu)</summary>
+        <div class="legend-grid">${legendItemsHtml}</div>
+      </details>
+    </section>
+
+    <section class="guide-section" aria-label="Přehled 7 programů, spirál a ventilátoru">
+      <h2 class="guide-sec-title">
+        <span>2. Hardwarová tabulka 7 programů (spirály Dual Blaze &amp; DC ventilátor)</span>
+        <span class="section-hint no-print">Klepnutím na řádek zobrazíte na panelu</span>
+      </h2>
+      <div class="table-scroll-wrap">
+        <table class="cosori-table" id="guide-programs-table">
+          <thead>
+            <tr>
+              <th>Program a využití</th>
+              <th>Výchozí / rozsah</th>
+              <th>Koš 1 (horní sp.)</th>
+              <th>Koš 2 (horní sp.)</th>
+              <th>Koš 2 (spodní sp.)</th>
+              <th>Ventilátor</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${programRowsHtml}
+          </tbody>
+        </table>
+      </div>
+      <div class="safety-rules-box">
+        <strong>⚠️ Důležitá pravidla pro keramické koše, formy a pečicí papír</strong>
+        <ul>${safetyItemsHtml}</ul>
+      </div>
+    </section>
+
+    <section class="guide-section guide-page-break" aria-label="Rychlý kuchařský tahák pro 37 surovin">
+      <h2 class="guide-sec-title">
+        <span>3. Rychlý kuchařský tahák – časy a teploty (37 surovin vč. mražených)</span>
+        <span class="section-hint no-print" id="quick-chart-count">Zobrazeno ${QUICK_CHART_INDEXED.length} z ${QUICK_CHART_INDEXED.length} surovin</span>
+      </h2>
+
+      <div class="quick-chart-controls no-print">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M21 21l-4.35-4.35"></path>
+          </svg>
+          <input
+            type="search"
+            id="quick-search-input"
+            placeholder="Hledat v taháku (hranolky, kuře, steak, losos, nugety, pizza, muffiny)…"
+            autocomplete="off"
+            aria-label="Hledat surovinu v rychlém taháku"
+          >
+          <button type="button" id="quick-search-clear" class="search-clear" hidden aria-label="Vymazat hledání v taháku">✕</button>
+        </div>
+        <div class="chip-row" role="group" aria-label="Kategorie surovin v taháku">
+          ${foodGroupChipsHtml}
+        </div>
+      </div>
+
+      <div class="table-scroll-wrap">
+        <table class="cosori-table" id="quick-chart-table">
+          <thead>
+            <tr>
+              <th>Surovina</th>
+              <th>Množství / řez</th>
+              <th>Doporučený koš</th>
+              <th>Program</th>
+              <th>Teplota</th>
+              <th>Čas</th>
+              <th class="quick-timer-col no-print">Minutka</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${quickRowsHtml}
+          </tbody>
+        </table>
+        <div id="quick-empty-msg" class="quick-empty-msg no-print" hidden>
+          Žádná položka v taháku neodpovídá hledání.
+        </div>
+      </div>
+    </section>
+  `;
+
+  state.guideInitialized = true;
+}
+
+function handlePrintGuide() {
+  ensureGuideRendered();
+  if (IS_NATIVE_ANDROID && typeof window.AndroidBridge.printRecipe === "function") {
+    window.AndroidBridge.printRecipe("Cosori Tahák a Ovládání");
+    return;
+  }
+  window.print();
+}
+
 function renderRecipeDetail() {
   const r = state.activeRecipe;
   if (!r) return;
@@ -562,8 +1007,19 @@ function renderRecipeDetail() {
   const catLabel = CATEGORY_LABELS[r.category] || r.category;
   const modeLabel = MODE_LABELS[r.recommended_mode_2_servings] || r.recommended_mode_2_servings;
   const sortedBaskets = sortBasketsTopDown(r.baskets);
-  const isSync = r.recommended_mode_2_servings === "sync_oba_kose" || sortedBaskets.length > 1;
+  const isSync = isRecipeSimultaneousSync(r);
   const savedNote = state.notes[r.slug] || "";
+  const panelSteps = buildRecipeButtonStepsCs(r);
+  const panelHowtoHtml = panelSteps.length
+    ? `
+      <details class="panel-howto-details no-print">
+        <summary>👆 Jak přesně navolit na dotykovém panelu</summary>
+        <ol class="panel-howto-list">
+          ${panelSteps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}
+        </ol>
+      </details>
+    `
+    : "";
 
   const basketsHtml = sortedBaskets
     .map((b, bIdx) => {
@@ -710,6 +1166,7 @@ function renderRecipeDetail() {
           <p class="zone-rationale">
             <strong>Volba koše (2 porce):</strong> ${escapeHtml(r.zone_rationale_cs)}
           </p>
+          ${panelHowtoHtml}
         </section>
 
         <section class="servings-bar no-print" aria-label="Přepočet porcí">
@@ -824,9 +1281,7 @@ function updateServings(delta) {
     printSummary.textContent = `Přepočteno na: ${formatServingsLabel(state.servings)} (původní recept: ${formatServingsLabel(state.activeRecipe.base_servings)})`;
   }
   if (matchSlot) {
-    const isSync =
-      state.activeRecipe.recommended_mode_2_servings === "sync_oba_kose" ||
-      (state.activeRecipe.baskets || []).length > 1;
+    const isSync = isRecipeSimultaneousSync(state.activeRecipe);
     matchSlot.innerHTML = buildMatchWarningHtml(state.activeRecipe, isSync);
   }
 }
@@ -933,7 +1388,115 @@ function bindEvents() {
 
   brandHome?.addEventListener("click", (e) => {
     e.preventDefault();
-    if (state.activeRecipe) closeRecipe(false);
+    if (state.activeRecipe) {
+      closeRecipe(false);
+    } else if (state.activeTab !== "catalog") {
+      switchMainTab("catalog", true);
+    }
+  });
+
+  tabCatalogBtn?.addEventListener("click", () => {
+    if (state.activeTab !== "catalog" || state.activeRecipe) {
+      switchMainTab("catalog", true);
+    }
+  });
+
+  tabGuideBtn?.addEventListener("click", () => {
+    if (state.activeTab !== "guide" || state.activeRecipe) {
+      switchMainTab("guide", true);
+    }
+  });
+
+  printGuideBtn?.addEventListener("click", handlePrintGuide);
+
+  guideContent?.addEventListener("click", (e) => {
+    const modeBtn = e.target.closest("[data-panel-mode]");
+    if (modeBtn) {
+      state.panelModeId = modeBtn.dataset.panelMode;
+      syncGuidePanelAndProgramHighlight();
+      return;
+    }
+
+    const svgProg = e.target.closest("[data-svg-program]");
+    if (svgProg) {
+      state.selectedProgramId = svgProg.dataset.svgProgram;
+      state.panelModeId = null;
+      syncGuidePanelAndProgramHighlight();
+      return;
+    }
+
+    const progRow = e.target.closest("[data-program-row]");
+    if (progRow) {
+      state.selectedProgramId = progRow.dataset.programRow;
+      state.panelModeId = null;
+      syncGuidePanelAndProgramHighlight();
+      return;
+    }
+
+    const grpBtn = e.target.closest("[data-quick-group]");
+    if (grpBtn) {
+      state.quickGroup = grpBtn.dataset.quickGroup;
+      applyQuickChartFilters();
+      return;
+    }
+
+    if (e.target.closest("#quick-search-clear")) {
+      state.quickSearch = "";
+      const qInput = document.getElementById("quick-search-input");
+      if (qInput) {
+        qInput.value = "";
+        qInput.focus();
+      }
+      applyQuickChartFilters();
+      return;
+    }
+
+    const quickTimerBtn = e.target.closest("[data-quick-timer]");
+    if (quickTimerBtn) {
+      const idx = Number(quickTimerBtn.dataset.quickTimer);
+      const item = QUICK_CHART_INDEXED[idx];
+      if (item) {
+        timerManager.toggle(
+          QUICK_CHART_TIMER_SLUG,
+          idx,
+          item.defaultMin,
+          item.shake,
+          item.nameCs
+        );
+        const t = timerManager.getTimer(QUICK_CHART_TIMER_SLUG, idx, item.defaultMin, item.shake);
+        if (t.running) {
+          wakeController.acquire();
+        }
+      }
+      return;
+    }
+
+    const quickResetBtn = e.target.closest("[data-quick-reset]");
+    if (quickResetBtn) {
+      const idx = Number(quickResetBtn.dataset.quickReset);
+      const item = QUICK_CHART_INDEXED[idx];
+      if (item) {
+        timerManager.reset(QUICK_CHART_TIMER_SLUG, idx, item.defaultMin, item.shake);
+      }
+    }
+  });
+
+  guideContent?.addEventListener("input", (e) => {
+    if (e.target.id === "quick-search-input") {
+      state.quickSearch = e.target.value || "";
+      applyQuickChartFilters();
+    }
+  });
+
+  guideContent?.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const svgProg = e.target.closest("[data-svg-program]");
+    if (svgProg) {
+      e.preventDefault();
+      state.selectedProgramId = svgProg.dataset.svgProgram;
+      state.panelModeId = null;
+      syncGuidePanelAndProgramHighlight();
+    }
   });
 
   backBtn?.addEventListener("click", () => {
@@ -1124,16 +1687,28 @@ function bindEvents() {
   });
 
   const syncRouteFromLocation = () => {
-    const { slug, servings } = parseHash();
+    const { tab, slug, servings } = parseHash();
+    if (tab === "guide") {
+      if (state.activeTab !== "guide" || state.activeRecipe) {
+        switchMainTab("guide", false);
+      }
+      return;
+    }
     if (!slug) {
       if (state.activeRecipe) {
         state.activeRecipe = null;
         detailView.hidden = true;
+        if (guideView) guideView.hidden = true;
+        if (topViewTabs) topViewTabs.hidden = false;
         catalogView.hidden = false;
+        state.activeTab = "catalog";
+        syncTabButtonsDom();
         document.title = "Cosori Kuchařka – Turbo Tower Pro 10,8 l";
         renderCatalog();
         window.scrollTo({ top: state.catalogScrollY || 0, behavior: "instant" });
         wakeController.release();
+      } else if (state.activeTab !== "catalog") {
+        switchMainTab("catalog", false);
       }
       return;
     }
@@ -1167,11 +1742,16 @@ async function init() {
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
     state.recipes = prepareSearchIndex(Array.isArray(data) ? data : []);
+    if (tabRecipesCount) {
+      tabRecipesCount.textContent = String(state.recipes.length);
+    }
     renderCatalog();
 
-    const { slug, servings } = parseHash();
+    const { tab, slug, servings } = parseHash();
     if (slug) {
       openRecipe(slug, servings ?? 2, false);
+    } else if (tab === "guide") {
+      switchMainTab("guide", false);
     }
   } catch (err) {
     resultsCountEl.textContent = `Chyba při načítání receptů (${err.message}).`;
