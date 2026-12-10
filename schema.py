@@ -21,7 +21,7 @@ class RecipeCS(BaseModel):
     is_valid_recipe: bool = Field(description="False pro recepty pro zvířata (dog treats) nebo čistě studené recepty bez použití fritézy.")
     rejection_reason: str | None = None
     slug: str
-    source_lang: Literal["EN", "DE"]
+    source_lang: Literal["EN", "DE", "CZ"]
     source_url: str
     title_cs: str
     original_title: str

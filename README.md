@@ -1,8 +1,8 @@
 # Cosori Turbo Tower Pro 10,8 l – Česká offline kuchařka (Android `.apk` & PWA)
 
-Generátor kompletní české offline kuchařky (~100 receptů) pro dvouzónovou horkovzdušnou fritézu **Cosori Turbo Tower Pro 10,8 l (Dual Blaze)**.
+Generátor kompletní české offline kuchařky (~130 receptů) pro dvouzónovou horkovzdušnou fritézu **Cosori Turbo Tower Pro 10,8 l (Dual Blaze)**.
 
-Repozitář obsahuje **pouze čistý open-source kód** (bez cizích fotografií a textů receptů). Každý uživatel si jedním kliknutím ve svém soukromém GitHub účtu (nebo lokálně na PC) pomocí vlastního klíče `GEMINI_API_KEY` automaticky stáhne zdrojové recepty z amerického a německého webu Cosori, nechá je kulinářsky převést pro evropskou dvoukošovou verzi a zkompiluje si **100% offline Android aplikaci `cosori-kucharka.apk`** pro telefon i kuchyňský tablet.
+Repozitář obsahuje **pouze čistý open-source kód** (bez cizích fotografií a textů receptů). Každý uživatel si jedním kliknutím ve svém soukromém GitHub účtu (nebo lokálně na PC) pomocí vlastního klíče `GEMINI_API_KEY` automaticky stáhne zdrojové recepty z amerického, německého a českého webu Cosori (včetně automatického odfiltrování recenzí, neúplných videí a duplicit), nechá je kulinářsky sjednotit a přepočítat pro evropskou dvoukošovou verzi a zkompiluje si **100% offline Android aplikaci `cosori-kucharka.apk`** pro telefon i kuchyňský tablet.
 
 ---
 

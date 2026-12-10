@@ -653,6 +653,7 @@ function renderRecipeDetail() {
     try {
       return new URL(r.source_url).hostname.replace(/^www\./, "");
     } catch (_err) {
+      if (r.source_lang === "CZ") return "cosori.cz";
       return r.source_lang === "DE" ? "cosori.de" : "cosori.com";
     }
   })();

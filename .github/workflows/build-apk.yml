@@ -62,7 +62,7 @@ jobs:
           fi
           echo "GEMINI_API_KEY=$GEMINI_API_KEY" > .env
 
-      - name: 7. Stažení receptů a fotografií z Cosori US & DE (01_scrape.py)
+      - name: 7. Stažení receptů a fotografií z Cosori US, DE & CZ (01_scrape.py)
         run: python 01_scrape.py
 
       - name: 8. Kulinářský překlad a přepočet pro Cosori Turbo Tower Pro přes Gemini API (02_transform.py)
@@ -94,4 +94,4 @@ jobs:
           TAG="v1.0-build.${{ github.run_number }}"
           gh release create "$TAG" cosori-kucharka.apk cosori-kucharka-pwa-web.zip \
             --title "Cosori Kuchařka – Offline Android APK (#${{ github.run_number }})" \
-            --notes "Automaticky sestavená česká offline kuchařka (~100 receptů) pro Cosori Turbo Tower Pro 10,8 l. Stáhněte soubor **cosori-kucharka.apk** přímo do telefonu nebo tabletu s Androidem."
+            --notes "Automaticky sestavená česká offline kuchařka (~130 receptů z US, DE a CZ) pro Cosori Turbo Tower Pro 10,8 l. Stáhněte soubor **cosori-kucharka.apk** přímo do telefonu nebo tabletu s Androidem."
